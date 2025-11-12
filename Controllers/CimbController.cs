@@ -1,7 +1,9 @@
 ﻿using HtmlAgilityPack;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.AspNetCore.Mvc;
+using MimeKit;
 using System.Text.RegularExpressions;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace FxRateTracker.Controllers
 {
@@ -53,7 +55,45 @@ namespace FxRateTracker.Controllers
                 Console.WriteLine("Input element not found.");
             }
 
+            await SendEmailAsync(result);
+
             return result;
+        }
+
+        public async Task SendEmailAsync(double rate)
+        {
+            var message = new MimeMessage();
+
+            message.From.Add(new MailboxAddress("CIMB SGD/MYR Rate", "xiaokangggezbj4@gmail.com"));
+            message.To.Add(new MailboxAddress("Recipient Name", "leeweikang1220@gmail.com"));
+            message.Subject = "Current CIMB SGD/MYR Rate";
+
+            var builder = new BodyBuilder
+            {
+                TextBody = $"Current CIMB rate of SGD to MYR is {rate}."
+            };
+
+            message.Body = builder.ToMessageBody();
+
+            var smtpHost = "smtp.gmail.com";
+            var smtpPort = 587;
+            var smtpUser = "xiaokangggezbj4@gmail.com";
+            var smtpPass = "psvkvrvycwujkwxp";
+
+            using var client = new SmtpClient();
+            try
+            {
+                client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+
+                await client.ConnectAsync(smtpHost, smtpPort, false);
+                await client.AuthenticateAsync(smtpUser, smtpPass);
+
+                await client.SendAsync(message);
+            }
+            finally
+            {
+                await client.DisconnectAsync(true);
+            }
         }
     }
 }
