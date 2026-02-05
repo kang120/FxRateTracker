@@ -1,4 +1,7 @@
 
+using FxRateTracker.Services;
+using IfmApi.Services;
+
 namespace FxRateTracker
 {
     public class Program
@@ -13,6 +16,9 @@ namespace FxRateTracker
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            builder.Services.AddSingleton<CimbService>();
+            builder.Services.AddSingleton<IHostedService, CimbHostedService>();
 
             var app = builder.Build();
 
